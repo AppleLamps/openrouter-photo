@@ -142,6 +142,37 @@ describe('new Evolink image models', () => {
         });
         assert.equal(res.body.estimated_cost.toFixed(4), '0.0306');
     });
+
+    it('Nano Banana 3 sends 8K quality and a transparent background', async () => {
+        const { res, bodies } = await runImage('evolink/gemini-nano-banana-3', {
+            normalizedAspectRatio: '1:1',
+            resolution: '8K',
+            background: 'transparent',
+        });
+        assert.equal(res.statusCode, 202);
+        assert.deepEqual(bodies[0], {
+            model: 'gemini-nano-banana-3', prompt: 'a lighthouse at dusk', size: '1:1', quality: '8K', background: 'transparent',
+        });
+        assert.equal(res.body.estimated_cost.toFixed(4), '0.3062');
+    });
+
+    it('Nano Banana 3 leaves background out on auto and bills each reference image', async () => {
+        const { bodies, res } = await runImage('evolink/gemini-nano-banana-3', {
+            background: 'auto',
+            normalizedInputImages: ['data:image/png;base64,A'],
+        });
+        assert.deepEqual(bodies[0], {
+            model: 'gemini-nano-banana-3', prompt: 'a lighthouse at dusk', size: '16:9', quality: '2K',
+            image_urls: ['https://files.example/ref-1.png'],
+        });
+        // 2K output ($0.04536) + one reference image ($0.00151).
+        assert.equal(res.body.estimated_cost.toFixed(4), '0.0469');
+    });
+
+    it('Nano Banana 2.1 ignores a background it does not support', async () => {
+        const { bodies } = await runImage('evolink/gemini-nano-banana-2.1', { background: 'transparent' });
+        assert.equal(bodies[0].background, undefined);
+    });
 });
 
 describe('new Evolink video models', () => {

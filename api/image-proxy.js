@@ -1,8 +1,10 @@
 const { withMiddleware } = require('./_middleware');
 
-const MAX_IMAGE_PROXY_BYTES = 20 * 1024 * 1024;
+// Sized for Nano Banana 3 at 8K (8192x8192), whose PNGs run far past 20 MB.
+const MAX_IMAGE_PROXY_BYTES = 100 * 1024 * 1024;
 const MAX_IMAGE_PROXY_REDIRECTS = 3;
-const IMAGE_PROXY_TIMEOUT_MS = 15000;
+// Covers the whole download, streaming included, so it scales with the cap.
+const IMAGE_PROXY_TIMEOUT_MS = 60000;
 // Raster formats only: SVG can carry script, and this endpoint serves the
 // response from the app's own origin where the API keys live.
 const ALLOWED_IMAGE_PROXY_TYPES = new Set([

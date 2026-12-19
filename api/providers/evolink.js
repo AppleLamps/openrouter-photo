@@ -178,8 +178,10 @@ function buildMinimaxImagePayload({
 }
 
 /**
- * Payload for Nano Banana 2.1. `size` is the aspect ratio and `quality` is
- * the 1K/2K/4K output tier (billed per tier).
+ * Payload for Nano Banana 2.1 and 3. `size` is the aspect ratio and `quality`
+ * is the output tier (1K/2K/4K, plus 8K on Nano Banana 3; billed per tier).
+ * Nano Banana 3 also takes `background`; `auto` is its default, so only an
+ * explicit transparent or opaque choice is sent.
  */
 function buildNanoBananaPayload({
     apiModel,
@@ -191,12 +193,16 @@ function buildNanoBananaPayload({
     aspectRatioOptions,
     uploadedImageUrls = [],
     enableWebSearch = false,
+    background = null,
+    backgroundOptions = [],
 }) {
+    const sendBackground = background !== 'auto' && backgroundOptions.includes(background);
     return {
         model: apiModel,
         prompt: prompt.trim(),
         size: pickAllowed(normalizedAspectRatio, aspectRatioOptions, 'auto'),
         quality: normalizeSeedreamQuality(resolution, resolutionOptions, resolutionDefault),
+        ...(sendBackground ? { background } : {}),
         ...(uploadedImageUrls.length > 0 ? { image_urls: uploadedImageUrls } : {}),
         // Billed per search ($0.0126 each); off unless the user turns it on.
         ...(enableWebSearch === true ? { model_params: { web_search: true } } : {}),
@@ -476,6 +482,8 @@ async function handleEvolink(ctx) {
                     outputFormat: output_format,
                     outputFormatOptions,
                     enableWebSearch: enable_web_search === true,
+                    background,
+                    backgroundOptions,
                 });
             } else {
                 payload = buildSeedreamPayload({
