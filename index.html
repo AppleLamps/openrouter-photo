@@ -572,8 +572,7 @@
                 <!-- Model Selection -->
                 <div class="settings-group">
                     <label class="settings-label">Generation Options</label>
-                    <p class="settings-hint settings-hint--flush">Aspect ratio is supported for Gemini, Seedream, Evolink,
-                        and xAI models. Image resolution and output options vary by model.</p>
+                    <p class="settings-hint settings-hint--flush">Only the options the selected model supports are shown.</p>
                 </div>
 
                 <!-- Aspect Ratio -->
@@ -590,7 +589,7 @@
                         <option value="21:9">21:9 (Ultrawide)</option>
                         <option value="9:21">9:21</option>
                     </select>
-                    <p class="settings-hint">Applied for Gemini, Seedream, Evolink, and xAI models.</p>
+                    <p class="settings-hint">Shape of the output image.</p>
                 </div>
 
                 <!-- Resolution / image size -->
@@ -601,7 +600,7 @@
                         <option value="2K">2K</option>
                         <option value="4K">4K</option>
                     </select>
-                    <p class="settings-hint">Applied for Gemini, xAI, and Evolink Seedream models (options vary by model).</p>
+                    <p class="settings-hint">Higher tiers cost more per image.</p>
                 </div>
 
                 <!-- Rendering quality tier (GPT Image 2.5) -->
@@ -649,7 +648,7 @@
                     <select id="setting-background" class="settings-select" aria-label="Background">
                         <option value="auto" selected>Auto</option>
                     </select>
-                    <p class="settings-hint">Transparent needs PNG or WebP output; JPEG is switched to PNG.</p>
+                    <p class="settings-hint">Transparent images are saved as PNG or WebP, never JPEG.</p>
                 </div>
 
                 <!-- Model-specific options (seed, planning depth, thinking level, ...) from the catalog -->
