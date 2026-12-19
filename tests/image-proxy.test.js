@@ -174,7 +174,7 @@ describe('image proxy allowlist', () => {
         assert.equal(res.body.toString(), 'image');
     });
 
-    it('rejects images above 20 MB from content-length', async () => {
+    it('rejects images above the size cap from content-length', async () => {
         const imageUrl = 'https://ark-content-generation-v2-ap-southeast-1.tos-ap-southeast-1.volces.com/seedream/large.jpeg';
         let bodyRead = false;
         global.fetch = async () => ({
@@ -200,7 +200,7 @@ describe('image proxy allowlist', () => {
         assert.equal(bodyRead, false);
     });
 
-    it('rejects images above 20 MB after download when content-length is missing', async () => {
+    it('rejects images above the size cap after download when content-length is missing', async () => {
         const imageUrl = 'https://ark-content-generation-v2-ap-southeast-1.tos-ap-southeast-1.volces.com/seedream/large-no-length.jpeg';
         global.fetch = async () => ({
             ok: true,

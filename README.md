@@ -1,6 +1,6 @@
 # AI Image & Video Generator
 
-A modern, lightweight AI image and video generator. Built with vanilla JavaScript (ES Modules) and deployable to Vercel with zero build configuration. Supports **47 models** across OpenRouter, xAI, and Evolink.
+A modern, lightweight AI image and video generator. Built with vanilla JavaScript (ES Modules) and deployable to Vercel with zero build configuration. Supports **48 models** across OpenRouter, xAI, and Evolink.
 
 ![No Build Tools](https://img.shields.io/badge/Build-None%20Required-green)
 ![Vercel Ready](https://img.shields.io/badge/Deploy-Vercel-black)
@@ -14,7 +14,7 @@ A modern, lightweight AI image and video generator. Built with vanilla JavaScrip
 
 - **Seedance 2.0 Mini I2V** — In the model picker's Video tab, select Seedance 2.0 Mini labeled Image → Video and attach one start frame or two start/end frames. Supports 4–15 seconds, 480p/720p, and audio. Relaxed filtering is on by default for all Seedance models (+10%); check Standard content filter in Settings for the normal price. Seedance 2.0 cannot use web search while relaxed, so its web search starts off.
 
-- **Multi-Model Support** — 47 catalog-driven models (31 image, 1 edit, 15 video)
+- **Multi-Model Support** — 48 catalog-driven models (32 image, 1 edit, 15 video)
 - **Batch Generation** — Create 1–4 images per request (video models produce 1)
 - **Configurable Output** — Aspect ratio, resolution, quality, output format, background, exact pixels, video length/quality, and model-specific options from the catalog (seed, planning depth, thinking level, fast mode, image/web search), shown only for models that support them
 - **Video Generation** — Text-to-video via xAI Grok and Evolink Seedance 2.0, Gemini Omni 1.2 Flash, and MiniMax H3 Max Turbo; image-to-video via Evolink Seedance 2.0, HappyHorse 1.0, Gemini Omni 1.2 Flash, and MiniMax H3 Max Turbo
@@ -70,7 +70,7 @@ All models are defined in `shared/model-catalog.json`, the single source of trut
 <!-- models:start -->
 **Default model:** Seedream 5.5 (`evolink/doubao-seedream-5.5`), selected on first load; needs an Evolink API key.
 
-### Evolink (25)
+### Evolink (26)
 
 Evolink API key. Images and videos run as async tasks.
 
@@ -84,6 +84,7 @@ Evolink API key. Images and videos run as async tasks.
 | Seedream 5.5 **(default)** | Bytedance | Image + Edit | aspect ratio, resolution 1K/1.5K/2K, exact pixels, format png/jpeg, background auto/transparent/opaque, up to 10 images | from $0.016/output | `evolink/doubao-seedream-5.5` |
 | MiniMax H3 Image | MiniMax | Image + Edit | aspect ratio, resolution 1K/2K/4K, format jpeg/png/webp, up to 16 images | from $0.026/output | `evolink/minimax-h3-image` |
 | Nano Banana 2.1 | Google | Image + Edit | aspect ratio, resolution 1K/2K/4K, web search, thinking level, image search, up to 14 images | from $0.031/output | `evolink/gemini-nano-banana-2.1` |
+| Nano Banana 3 | Google | Image + Edit | aspect ratio, resolution 1K/2K/4K/8K, background auto/transparent/opaque, web search, thinking level, image search, up to 14 images | from $0.031/output | `evolink/gemini-nano-banana-3` |
 | Z Image Turbo | Tongyi | Image | aspect ratio, seed | ~$0.0038/output | `evolink/z-image-turbo` |
 | GPT Image 2.5 Sunburst | OpenAI | Image + Edit | aspect ratio, resolution 1K/2K/4K, quality low/medium/high/xhigh/max, exact pixels, format png/jpeg/webp, background opaque/transparent, up to 16 images | from $0.0053/output | `evolink/gpt-image-2.5-sunburst` |
 | GPT Image 2.5 Flare | OpenAI | Image + Edit | aspect ratio, resolution 1K/2K/4K, quality low/medium/high/xhigh/max, exact pixels, format png/jpeg/webp, background opaque/transparent, up to 16 images | from $0.0053/output | `evolink/gpt-image-2.5-flare` |
@@ -138,7 +139,7 @@ xAI API key.
 | Grok Image | xAI | Image | aspect ratio, resolution 1K/2K, up to 5 images | ~$0.02/image | `grok-imagine-image` |
 | Grok Video | xAI | Text → Video | aspect ratio, 1–15s, 480p/720p, up to 3 images | ~$0.05/sec | `grok-imagine-video` |
 
-**Totals:** 47 models (31 Image, 1 Edit, 6 Image → Video, 6 Text → Video, 3 Video → Video). Prices are the app's estimates; Evolink and OpenRouter report the exact charge after each run.
+**Totals:** 48 models (32 Image, 1 Edit, 6 Image → Video, 6 Text → Video, 3 Video → Video). Prices are the app's estimates; Evolink and OpenRouter report the exact charge after each run.
 <!-- models:end -->
 
 ---
@@ -360,7 +361,7 @@ Output counts are also catalog-driven: image models currently allow up to four o
 | Constraint | Limit |
 | --- | --- |
 | **Request/Response Body** | 4 MB application cap (below Vercel's platform limit) |
-| **Image Proxy** | Evolink results up to 20 MB, streamed to the browser so large PNGs are not cut off by Vercel's 4.5 MB buffered-response limit |
+| **Image Proxy** | Evolink results up to 100 MB (enough for 8K), streamed to the browser so large PNGs are not cut off by Vercel's 4.5 MB buffered-response limit |
 | **Image Attachments** | 10 images max in the composer; lower per-model limits are enforced from the catalog |
 | **Attachment Size** | 8 MB max per image |
 | **Upload Compression** | Accepted attachments re-encoded to at most 768px, JPEG 75% |
