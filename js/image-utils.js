@@ -104,6 +104,44 @@ function canvasHasTransparency(ctx, width, height) {
 }
 
 /**
+ * Draw an image onto a new canvas of the given size. Returns null when the
+ * browser cannot: Safari on iPhone and iPad gives no 2D context for canvases
+ * over 16,777,216 px (a 4K-wide or 8K image), and other engines can throw
+ * when memory runs out. Callers fall back instead of hanging.
+ * @param {HTMLImageElement} img
+ * @param {number} width
+ * @param {number} height
+ * @returns {{ canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D } | null}
+ */
+function drawToCanvas(img, width, height) {
+    try {
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+            releaseCanvas(canvas);
+            return null;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        return { canvas, ctx };
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * Free a canvas's backing store now. Safari caps total canvas memory and only
+ * reclaims it on garbage collection, so saving several large images in a row
+ * can otherwise exhaust it.
+ * @param {HTMLCanvasElement} canvas
+ */
+function releaseCanvas(canvas) {
+    canvas.width = 0;
+    canvas.height = 0;
+}
+
+/**
  * Generate a thumbnail from an image blob
  * @param {Blob} imageBlob - Original image
  * @param {number} maxSize - Max dimension (default 512 for good gallery quality)
@@ -116,9 +154,6 @@ export async function generateThumbnail(imageBlob, maxSize = 512) {
 
         img.onload = () => {
             URL.revokeObjectURL(url);
-
-            const canvas = document.createElement('canvas');
-            const ctx = canvas.getContext('2d');
 
             // Calculate scaled dimensions maintaining aspect ratio
             let { width, height } = img;
@@ -134,35 +169,38 @@ export async function generateThumbnail(imageBlob, maxSize = 512) {
                 }
             }
 
-            canvas.width = width;
-            canvas.height = height;
-            ctx.drawImage(img, 0, 0, width, height);
-
-            // Use WebP for better compression, fallback to JPEG
-            const tryWebP = () => {
-                canvas.toBlob(
-                    (blob) => {
-                        // Browsers without a WebP encoder return a PNG instead of null.
-                        if (blob && blob.type === 'image/webp') {
-                            resolve(blob);
-                        } else if (blob && canvasHasTransparency(ctx, width, height)) {
-                            // Keep the browser's PNG so transparency survives.
-                            resolve(blob);
-                        } else {
-                            // Fallback to JPEG if WebP not supported
-                            canvas.toBlob(
-                                (jpegBlob) => resolve(jpegBlob || imageBlob),
-                                'image/jpeg',
-                                0.92
-                            );
-                        }
-                    },
-                    'image/webp',
-                    0.92
-                );
+            const drawn = drawToCanvas(img, width, height);
+            if (!drawn) {
+                reject(new Error('Could not draw image for thumbnail generation'));
+                return;
+            }
+            const { canvas, ctx } = drawn;
+            const finish = (blob) => {
+                releaseCanvas(canvas);
+                resolve(blob);
             };
 
-            tryWebP();
+            // Use WebP for better compression, fallback to JPEG
+            canvas.toBlob(
+                (blob) => {
+                    // Browsers without a WebP encoder return a PNG instead of null.
+                    if (blob && blob.type === 'image/webp') {
+                        finish(blob);
+                    } else if (blob && canvasHasTransparency(ctx, width, height)) {
+                        // Keep the browser's PNG so transparency survives.
+                        finish(blob);
+                    } else {
+                        // Fallback to JPEG if WebP not supported
+                        canvas.toBlob(
+                            (jpegBlob) => finish(jpegBlob || imageBlob),
+                            'image/jpeg',
+                            0.92
+                        );
+                    }
+                },
+                'image/webp',
+                0.92
+            );
         };
 
         img.onerror = () => {
@@ -194,30 +232,33 @@ export async function compressFullImage(imageBlob, quality = 0.92) {
         img.onload = () => {
             URL.revokeObjectURL(url);
 
-            const canvas = document.createElement('canvas');
-            canvas.width = img.width;
-            canvas.height = img.height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0);
+            const drawn = drawToCanvas(img, img.width, img.height);
+            if (!drawn) {
+                // Too large for this browser's canvas (e.g. 8K on iPhone): store as-is.
+                resolve(imageBlob);
+                return;
+            }
+            const { canvas, ctx } = drawn;
+            const { width, height } = canvas;
+            const finish = (blob) => {
+                releaseCanvas(canvas);
+                resolve(blob);
+            };
 
             // Try WebP first, fallback to JPEG
             canvas.toBlob(
                 (webpBlob) => {
                     if (webpBlob && webpBlob.type === 'image/webp' && webpBlob.size < imageBlob.size) {
-                        resolve(webpBlob);
-                    } else if (canvasHasTransparency(ctx, canvas.width, canvas.height)) {
+                        finish(webpBlob);
+                    } else if (canvasHasTransparency(ctx, width, height)) {
                         // JPEG would flatten alpha to black (Safari has no WebP
                         // encoder, and WebP can also lose on size), so keep the original.
-                        resolve(imageBlob);
+                        finish(imageBlob);
                     } else {
                         canvas.toBlob(
                             (jpegBlob) => {
-                                if (jpegBlob && jpegBlob.size < imageBlob.size) {
-                                    resolve(jpegBlob);
-                                } else {
-                                    // Original was already smaller, keep it
-                                    resolve(imageBlob);
-                                }
+                                // Keep the original when it is already smaller.
+                                finish(jpegBlob && jpegBlob.size < imageBlob.size ? jpegBlob : imageBlob);
                             },
                             'image/jpeg',
                             quality

@@ -503,8 +503,9 @@ class State {
             let fullBlob;
             if (isHostedImage) {
                 // Fetch hosted image URL (e.g., from Fal CDN) and convert to blob
-                // Bounded so one stalled CDN request cannot hold up the save queue.
-                const imgResponse = await fetch(imageData.url, { signal: AbortSignal.timeout(60000) });
+                // Bounded so one stalled CDN request cannot hold up the save queue;
+                // long enough for an 8K image over a phone connection.
+                const imgResponse = await fetch(imageData.url, { signal: AbortSignal.timeout(120000) });
                 if (!imgResponse.ok) throw new Error(`Failed to fetch image: ${imgResponse.status}`);
                 fullBlob = await imgResponse.blob();
             } else {
