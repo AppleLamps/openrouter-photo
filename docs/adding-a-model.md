@@ -154,6 +154,7 @@ Types are `number` (with `min` / `max`; blank means "not set"), `toggle` and `se
 | `evolink-gpt-image` | evolink | Evolink GPT Image 2.5 Sunburst / Flare (ratio or exact size, 1K/2K/4K, quality tier, up to 16 references) |
 | `evolink-video-seedance2-i2v` | evolink-video | Seedance 2.0 image-to-video (async, 1–2 frames) |
 | `evolink-video-seedance2-t2v` | evolink-video | Seedance 2.0 text-to-video (async, web search) |
+| `evolink-video-seedance26-t2v` / `-i2v` | evolink-video | Seedance 2.6 (4–30s, up to 4K, content filter off by default; i2v sends no `aspect_ratio`). 2.6 Flash overrides `apiModel`, quality options and turns the content filter field off |
 
 ---
 
