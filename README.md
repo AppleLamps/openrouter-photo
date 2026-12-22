@@ -1,6 +1,6 @@
 # AI Image & Video Generator
 
-A modern, lightweight AI image and video generator. Built with vanilla JavaScript (ES Modules) and deployable to Vercel with zero build configuration. Supports **48 models** across OpenRouter, xAI, and Evolink.
+A modern, lightweight AI image and video generator. Built with vanilla JavaScript (ES Modules) and deployable to Vercel with zero build configuration. Supports **52 models** across OpenRouter, xAI, and Evolink.
 
 ![No Build Tools](https://img.shields.io/badge/Build-None%20Required-green)
 ![Vercel Ready](https://img.shields.io/badge/Deploy-Vercel-black)
@@ -12,13 +12,14 @@ A modern, lightweight AI image and video generator. Built with vanilla JavaScrip
 
 ### Image & Video Generation
 
-- **Seedance 2.0 Mini I2V** — In the model picker's Video tab, select Seedance 2.0 Mini labeled Image → Video and attach one start frame or two start/end frames. Supports 4–15 seconds, 480p/720p, and audio. Relaxed filtering is on by default for all Seedance models (+10%); check Standard content filter in Settings for the normal price. Seedance 2.0 cannot use web search while relaxed, so its web search starts off.
+- **Seedance 2.0 Mini I2V** — In the model picker's Video tab, select Seedance 2.0 Mini labeled Image → Video and attach one start frame or two start/end frames. Supports 4–15 seconds, 480p/720p, and audio. Relaxed filtering is on by default for every Seedance model that has the setting (+10%); check Standard content filter in Settings for the normal price. Seedance 2.0 cannot use web search while relaxed, so its web search starts off.
 
-- **Multi-Model Support** — 48 catalog-driven models (32 image, 1 edit, 15 video)
+- **Seedance 2.6 and 2.6 Flash** — Text-to-video and image-to-video (1 start frame, or start + end frames), 4–30 seconds with audio. 2.6 runs at 720p/1080p/4K with relaxed filtering on by default (+10%). 2.6 Flash runs at 720p/1080p and has no content filter setting, because Evolink rejects the parameter on that model. 1080p and 4K files are 10-bit H.265, which some browsers cannot play inline
+- **Multi-Model Support** — 52 catalog-driven models (32 image, 1 edit, 19 video)
 - **Batch Generation** — Create 1–4 images per request (video models produce 1)
 - **Configurable Output** — Aspect ratio, resolution, quality, output format, background, exact pixels, video length/quality, and model-specific options from the catalog (seed, planning depth, thinking level, fast mode, image/web search), shown only for models that support them
-- **Video Generation** — Text-to-video via xAI Grok and Evolink Seedance 2.0, Gemini Omni 1.2 Flash, and MiniMax H3 Max Turbo; image-to-video via Evolink Seedance 2.0, HappyHorse 1.0, Gemini Omni 1.2 Flash, and MiniMax H3 Max Turbo
-- **Audio in Videos** — Evolink Seedance 2.0 supports generated audio
+- **Video Generation** — Text-to-video via xAI Grok and Evolink Seedance 2.6 / 2.0, Gemini Omni 1.2 Flash, and MiniMax H3 Max Turbo; image-to-video via Evolink Seedance 2.6 / 2.0, HappyHorse 1.0, Gemini Omni 1.2 Flash, and MiniMax H3 Max Turbo
+- **Audio in Videos** — Evolink Seedance 2.6 and 2.0 support generated audio
 - **Resilient Async Tasks** — Evolink images and all videos poll independently, preserve partial successes, and allow per-task retry
 
 ### Image Editing
@@ -70,7 +71,7 @@ All models are defined in `shared/model-catalog.json`, the single source of trut
 <!-- models:start -->
 **Default model:** Seedream 5.5 (`evolink/doubao-seedream-5.5`), selected on first load; needs an Evolink API key.
 
-### Evolink (26)
+### Evolink (30)
 
 Evolink API key. Images and videos run as async tasks.
 
@@ -90,6 +91,10 @@ Evolink API key. Images and videos run as async tasks.
 | GPT Image 2.5 Flare | OpenAI | Image + Edit | aspect ratio, resolution 1K/2K/4K, quality low/medium/high/xhigh/max, exact pixels, format png/jpeg/webp, background opaque/transparent, up to 16 images | from $0.0053/output | `evolink/gpt-image-2.5-flare` |
 | GPT Image 2.6 Sunburst | OpenAI | Image + Edit | aspect ratio, resolution 1K/2K/4K, quality low/medium/high/xhigh/max, exact pixels, format png/jpeg/webp, background opaque/transparent, planning depth, up to 16 images | from $0.025/output | `evolink/gpt-image-2.6-sunburst` |
 | GPT Image 2.6 Flare | OpenAI | Image + Edit | aspect ratio, resolution 1K/2K/4K, quality low/medium/high/xhigh/max, exact pixels, format png/jpeg/webp, background opaque/transparent, planning depth, up to 16 images | from $0.025/output | `evolink/gpt-image-2.6-flare` |
+| Seedance 2.6 | Bytedance | Image → Video | 4–30s, 720p/1080p/4k, audio, content filter, needs 1–2 images | from $0.29/sec | `evolink/seedance-2.6/image-to-video` |
+| Seedance 2.6 | Bytedance | Text → Video | aspect ratio, 4–30s, 720p/1080p/4k, audio, content filter | from $0.29/sec | `evolink/seedance-2.6/text-to-video` |
+| Seedance 2.6 Flash | Bytedance | Image → Video | 4–30s, 720p/1080p, audio, needs 1–2 images | from $0.15/sec | `evolink/seedance-2.6-flash/image-to-video` |
+| Seedance 2.6 Flash | Bytedance | Text → Video | aspect ratio, 4–30s, 720p/1080p, audio | from $0.15/sec | `evolink/seedance-2.6-flash/text-to-video` |
 | Seedance 2.0 | Bytedance | Image → Video | aspect ratio, 4–15s, 480p/720p/1080p, audio, content filter, needs 1–2 images | from $0.092/sec | `evolink/seedance-2.0/image-to-video` |
 | Seedance 2.0 | Bytedance | Text → Video | aspect ratio, 4–15s, 480p/720p/1080p, audio, content filter, web search | from $0.092/sec | `evolink/seedance-2.0/text-to-video` |
 | Seedance 2.0 Mini | Bytedance | Text → Video | aspect ratio, 4–15s, 480p/720p, audio, content filter | from $0.046/sec | `evolink/seedance-2.0-mini/text-to-video` |
@@ -139,7 +144,7 @@ xAI API key.
 | Grok Image | xAI | Image | aspect ratio, resolution 1K/2K, up to 5 images | ~$0.02/image | `grok-imagine-image` |
 | Grok Video | xAI | Text → Video | aspect ratio, 1–15s, 480p/720p, up to 3 images | ~$0.05/sec | `grok-imagine-video` |
 
-**Totals:** 48 models (32 Image, 1 Edit, 6 Image → Video, 6 Text → Video, 3 Video → Video). Prices are the app's estimates; Evolink and OpenRouter report the exact charge after each run.
+**Totals:** 52 models (32 Image, 1 Edit, 8 Image → Video, 8 Text → Video, 3 Video → Video). Prices are the app's estimates; Evolink and OpenRouter report the exact charge after each run.
 <!-- models:end -->
 
 ---

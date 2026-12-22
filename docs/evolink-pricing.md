@@ -68,19 +68,25 @@ Notes:
 
 ## Video (per second of output)
 
-| Model | Catalog id | 480p | 720p | 1080p |
-| --- | --- | --- | --- | --- |
-| Seedance 2.0 (t2v / i2v) | `evolink/seedance-2.0/*` | $0.092 | $0.199 | $0.496 |
-| Seedance 2.0 Mini (t2v) | `evolink/seedance-2.0-mini/text-to-video` | $0.046 | $0.099 | — |
-| HappyHorse 1.0 (i2v) | `evolink/happyhorse-1.0/image-to-video` | — | $0.1388 | $0.2468 |
+| Model | Catalog id | 480p | 720p | 1080p | 4K |
+| --- | --- | --- | --- | --- | --- |
+| Seedance 2.6 (t2v / i2v) | `evolink/seedance-2.6/*` | — | $0.2926 | $0.7204 | $1.1633 |
+| Seedance 2.6 Flash (t2v / i2v) | `evolink/seedance-2.6-flash/*` | — | $0.152 | $0.304 | — |
+| Seedance 2.0 (t2v / i2v) | `evolink/seedance-2.0/*` | $0.092 | $0.199 | $0.496 | — |
+| Seedance 2.0 Mini (t2v) | `evolink/seedance-2.0-mini/text-to-video` | $0.046 | $0.099 | — | — |
+| HappyHorse 1.0 (i2v) | `evolink/happyhorse-1.0/image-to-video` | — | $0.1388 | $0.2468 | — |
 
-Source: [Seedance 2.0 route page](https://evolink.ai/seedance-2-0),
+Source: [Seedance 2.6 route page](https://evolink.ai/seedance-2-6) and
+[Seedance 2.6 Flash route page](https://evolink.ai/seedance-2-6-flash) (verified 2026-12-22),
+[Seedance 2.0 route page](https://evolink.ai/seedance-2-0),
 [Seedance 2.0 Mini route page](https://evolink.ai/seedance-2-0-mini),
 [HappyHorse route page](https://evolink.ai/happy-horse).
 
 Notes:
 
 - Seedance 2.0 includes generated audio at no extra charge, so `generate_audio` does not affect cost.
+- Seedance 2.6 adds 10% when `content_filter` is `false`, the app's default for it. Seedance 2.6
+  Flash has no `content_filter` parameter (Evolink rejects it), so it has no surcharge.
 - Seedance 2.0 Mini adds 10% when `content_filter` is disabled; catalog fallback estimates apply
   `relaxedContentMultiplier: 1.1`, while provider-reported credits remain authoritative.
 - HappyHorse is priced in credits (9.4427 cr/s at 720p, 16.7892 cr/s at 1080p); the USD values

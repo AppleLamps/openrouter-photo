@@ -366,6 +366,57 @@
         "defaultContentFilter": false
       }
     },
+    "evolink-video-seedance26-t2v": {
+      "apiKey": "evolink",
+      "backend": "evolink-video",
+      "ui": {
+        "aspectRatio": true,
+        "aspectRatioOptions": {"options": ["adaptive", "16:9", "9:16", "1:1", "4:3", "3:4", "21:9"], "default": "16:9"},
+        "videoLength": {"min": 4, "max": 30, "default": 5},
+        "videoQuality": {"options": ["720p", "1080p", "4k"], "default": "720p"},
+        "generateAudio": true,
+        "contentFilter": true
+      },
+      "output": {"maxImages": 1, "defaultImages": 1},
+      "input": {"maxImages": 0, "required": false},
+      "async": true,
+      "evolink": {
+        "variant": "seedance26-t2v",
+        "apiModel": "seedance-2.6-text-to-video",
+        "aspectRatios": ["adaptive", "16:9", "9:16", "1:1", "4:3", "3:4", "21:9"],
+        "defaultAspectRatio": "16:9",
+        "supportsGenerateAudio": true,
+        "defaultGenerateAudio": true,
+        "supportsContentFilter": true,
+        "defaultContentFilter": false
+      }
+    },
+    "evolink-video-seedance26-i2v": {
+      "apiKey": "evolink",
+      "backend": "evolink-video",
+      "ui": {
+        "videoLength": {"min": 4, "max": 30, "default": 5},
+        "videoQuality": {"options": ["720p", "1080p", "4k"], "default": "720p"},
+        "generateAudio": true,
+        "imageToVideoHint": true,
+        "contentFilter": true
+      },
+      "output": {"maxImages": 1, "defaultImages": 1},
+      "input": {
+        "maxImages": 2,
+        "required": true,
+        "imageConstraints": {"minWidth": 300, "minHeight": 300, "maxWidth": 6000, "maxHeight": 6000, "minAspectRatio": 0.4, "maxAspectRatio": 2.5}
+      },
+      "async": true,
+      "evolink": {
+        "variant": "seedance26-i2v",
+        "apiModel": "seedance-2.6-image-to-video",
+        "supportsGenerateAudio": true,
+        "defaultGenerateAudio": true,
+        "supportsContentFilter": true,
+        "defaultContentFilter": false
+      }
+    },
     "evolink-video-happyhorse1-i2v": {
       "apiKey": "evolink",
       "backend": "evolink-video",
@@ -559,6 +610,10 @@
     {"id": "evolink/gpt-image-2.5-flare", "name": "GPT Image 2.5 Flare", "provider": "OpenAI", "type": "image", "modes": ["image", "edit"], "tier": "balanced", "via": "Evolink", "profile": "evolink-gpt-image", "evolink": {"variant": "gpt-image", "apiModel": "gpt-image-2.5-flare"}, "pricing": {"price": {"type": "byQuality", "amounts": {"low": 0.0053, "medium": 0.0119, "high": 0.0474, "xhigh": 0.0843, "max": 0.1896}, "default": "medium"}, "resolutionMultipliers": {"1K": 1, "2K": 2, "4K": 2.8}, "inputImageCost": 0.011}},
     {"id": "evolink/gpt-image-2.6-sunburst", "name": "GPT Image 2.6 Sunburst", "provider": "OpenAI", "type": "image", "modes": ["image", "edit"], "tier": "quality", "via": "Evolink", "profile": "evolink-gpt-image", "evolink": {"variant": "gpt-image", "apiModel": "gpt-image-2.6-sunburst"}, "pricing": {"price": {"type": "byQuality", "amounts": {"low": 0.0247, "medium": 0.0435, "high": 0.0527, "xhigh": 0.0937, "max": 0.2107}, "default": "medium"}, "resolutionMultipliers": {"1K": 1, "2K": 2.03, "4K": 3.38}, "inputImageCost": 0.0123}, "capabilities": {"ui": {"extraOptions": [{"key": "complexity", "type": "select", "label": "Planning depth", "param": "complexity", "default": "high", "options": [{"value": "high", "label": "High (text-heavy, complex layouts)"}, {"value": "medium", "label": "Medium"}, {"value": "low", "label": "Low (small local edits)"}], "hint": "How much the model plans before drawing. No extra cost; higher takes longer."}]}}},
     {"id": "evolink/gpt-image-2.6-flare", "name": "GPT Image 2.6 Flare", "provider": "OpenAI", "type": "image", "modes": ["image", "edit"], "tier": "balanced", "via": "Evolink", "profile": "evolink-gpt-image", "evolink": {"variant": "gpt-image", "apiModel": "gpt-image-2.6-flare"}, "pricing": {"price": {"type": "byQuality", "amounts": {"low": 0.0247, "medium": 0.0435, "high": 0.0527, "xhigh": 0.0937, "max": 0.2107}, "default": "medium"}, "resolutionMultipliers": {"1K": 1, "2K": 2.03, "4K": 3.38}, "inputImageCost": 0.0123}, "capabilities": {"ui": {"extraOptions": [{"key": "complexity", "type": "select", "label": "Planning depth", "param": "complexity", "default": "high", "options": [{"value": "high", "label": "High (text-heavy, complex layouts)"}, {"value": "medium", "label": "Medium"}, {"value": "low", "label": "Low (small local edits)"}], "hint": "How much the model plans before drawing. No extra cost; higher takes longer."}]}}},
+    {"id": "evolink/seedance-2.6/image-to-video", "name": "Seedance 2.6", "provider": "Bytedance", "type": "image-to-video", "tier": "quality", "via": "Evolink", "profile": "evolink-video-seedance26-i2v", "pricing": {"pricePerSecond": {"720p": 0.2926, "1080p": 0.7204, "4k": 1.1633}, "defaultQuality": "720p", "relaxedContentMultiplier": 1.1}},
+    {"id": "evolink/seedance-2.6/text-to-video", "name": "Seedance 2.6", "provider": "Bytedance", "type": "text-to-video", "tier": "quality", "via": "Evolink", "profile": "evolink-video-seedance26-t2v", "pricing": {"pricePerSecond": {"720p": 0.2926, "1080p": 0.7204, "4k": 1.1633}, "defaultQuality": "720p", "relaxedContentMultiplier": 1.1}},
+    {"id": "evolink/seedance-2.6-flash/image-to-video", "name": "Seedance 2.6 Flash", "provider": "Bytedance", "type": "image-to-video", "tier": "fast", "via": "Evolink", "profile": "evolink-video-seedance26-i2v", "evolink": {"variant": "seedance26-flash-i2v", "apiModel": "seedance-2.6-flash-image-to-video", "supportsContentFilter": false}, "capabilities": {"ui": {"videoQuality": {"options": ["720p", "1080p"], "default": "720p"}, "contentFilter": false}}, "pricing": {"pricePerSecond": {"720p": 0.152, "1080p": 0.304}, "defaultQuality": "720p"}},
+    {"id": "evolink/seedance-2.6-flash/text-to-video", "name": "Seedance 2.6 Flash", "provider": "Bytedance", "type": "text-to-video", "tier": "fast", "via": "Evolink", "profile": "evolink-video-seedance26-t2v", "evolink": {"variant": "seedance26-flash-t2v", "apiModel": "seedance-2.6-flash-text-to-video", "aspectRatios": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"], "supportsContentFilter": false}, "capabilities": {"ui": {"aspectRatioOptions": {"options": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"], "default": "16:9"}, "videoQuality": {"options": ["720p", "1080p"], "default": "720p"}, "contentFilter": false}}, "pricing": {"pricePerSecond": {"720p": 0.152, "1080p": 0.304}, "defaultQuality": "720p"}},
     {"id": "evolink/seedance-2.0/image-to-video", "name": "Seedance 2.0", "provider": "Bytedance", "type": "image-to-video", "tier": "quality", "via": "Evolink", "profile": "evolink-video-seedance2-i2v", "pricing": {"pricePerSecond": {"480p": 0.092, "720p": 0.199, "1080p": 0.496}, "defaultQuality": "720p", "relaxedContentMultiplier": 1.1}},
     {"id": "evolink/seedance-2.0/text-to-video", "name": "Seedance 2.0", "provider": "Bytedance", "type": "text-to-video", "tier": "quality", "via": "Evolink", "profile": "evolink-video-seedance2-t2v", "pricing": {"pricePerSecond": {"480p": 0.092, "720p": 0.199, "1080p": 0.496}, "defaultQuality": "720p", "relaxedContentMultiplier": 1.1}},
     {"id": "evolink/seedance-2.0-mini/text-to-video", "name": "Seedance 2.0 Mini", "provider": "Bytedance", "type": "text-to-video", "tier": "fast", "via": "Evolink", "profile": "evolink-video-seedance2-mini-t2v", "pricing": {"pricePerSecond": {"480p": 0.046, "720p": 0.099}, "defaultQuality": "720p", "relaxedContentMultiplier": 1.1}},
