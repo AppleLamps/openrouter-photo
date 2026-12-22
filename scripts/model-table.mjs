@@ -40,6 +40,7 @@ function settingsFor(id) {
     for (const option of ui.extraOptions) parts.push(option.label.toLowerCase());
     const input = caps.input || {};
     if (input.video?.required) parts.push(`MP4 input ≤${input.video.maxSeconds}s`);
+    else if (input.video) parts.push(`optional MP4 input ≤${input.video.maxSeconds}s`);
     if (input.maxImages > 0) {
         const count = input.required && input.maxImages > 1 ? `1–${input.maxImages}` : String(input.maxImages);
         parts.push(`${input.required ? 'needs' : 'up to'} ${count} image${input.maxImages === 1 ? '' : 's'}`);

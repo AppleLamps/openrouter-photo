@@ -1,5 +1,6 @@
 /**
- * Video attachments for video-to-video models (Gemini Omni Edit / Extend / Upscale).
+ * Video attachments for models that take a video: video-to-video (Gemini Omni,
+ * Seedance 2.6) and Seedance 2.6 reference-to-video, where it is optional.
  *
  * An attachment comes from a gallery video or an MP4 the user picked:
  * {
@@ -73,6 +74,21 @@ export function getVideoInputError(meta, videoConstraints, quality) {
     // Containers often report a few hundredths over the nominal length.
     if (Number.isFinite(maxSeconds) && Number.isFinite(meta.duration) && meta.duration > maxSeconds + 0.25) {
         return `This model accepts videos up to ${maxSeconds} seconds; the attached one is ${Math.round(meta.duration)} seconds.`;
+    }
+
+    const minSeconds = Number(videoConstraints.minSeconds);
+    if (Number.isFinite(minSeconds) && Number.isFinite(meta.duration) && meta.duration < minSeconds - 0.05) {
+        return `This model needs a video of at least ${minSeconds} seconds; the attached one is ${meta.duration.toFixed(1)} seconds.`;
+    }
+
+    if (meta.width && meta.height) {
+        const pixels = meta.width * meta.height;
+        if (pixels < Number(videoConstraints.minPixels)) {
+            return `This model needs a video of about 480p or larger; the attached one is ${meta.width}x${meta.height}.`;
+        }
+        if (pixels > Number(videoConstraints.maxPixels)) {
+            return `This model accepts videos up to 4K; the attached one is ${meta.width}x${meta.height}.`;
+        }
     }
 
     const allowedSizes = videoConstraints.allowedSizes;

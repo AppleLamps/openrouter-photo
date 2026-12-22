@@ -417,6 +417,96 @@
         "defaultContentFilter": false
       }
     },
+    "evolink-video-seedance26-reference": {
+      "apiKey": "evolink",
+      "backend": "evolink-video",
+      "ui": {
+        "aspectRatio": true,
+        "aspectRatioOptions": {"options": ["adaptive", "16:9", "9:16", "1:1", "4:3", "3:4", "21:9"], "default": "adaptive"},
+        "videoLength": {"min": 4, "max": 30, "default": 5},
+        "promptHint": "References are optional: attach images and one MP4, then name them in the prompt as @image1, @image2 or @video1. Describe the shot you want; wording such as replace, remove or extend can make the task fail here, so use the Edit or Extend model for those.",
+        "videoQuality": {"options": ["720p", "1080p", "4k"], "default": "720p"},
+        "generateAudio": true,
+        "contentFilter": true
+      },
+      "output": {"maxImages": 1, "defaultImages": 1},
+      "input": {
+        "maxImages": 16,
+        "required": false,
+        "imageConstraints": {"minWidth": 300, "minHeight": 300, "maxWidth": 6000, "maxHeight": 6000, "minAspectRatio": 0.4, "maxAspectRatio": 2.5},
+        "video": {"required": false, "minSeconds": 2, "maxSeconds": 30, "minPixels": 409600, "maxPixels": 8295044}
+      },
+      "async": true,
+      "evolink": {
+        "variant": "seedance26-reference",
+        "apiModel": "seedance-2.6-reference-to-video",
+        "referenceInput": true,
+        "aspectRatios": ["adaptive", "16:9", "9:16", "1:1", "4:3", "3:4", "21:9"],
+        "defaultAspectRatio": "adaptive",
+        "supportsGenerateAudio": true,
+        "defaultGenerateAudio": true,
+        "supportsContentFilter": true,
+        "defaultContentFilter": false
+      }
+    },
+    "evolink-video-seedance26-edit": {
+      "apiKey": "evolink",
+      "backend": "evolink-video",
+      "ui": {
+        "videoInputHint": true,
+        "promptHint": "Say what to edit, for example: Edit the video: remove the passers-by in @video1. Refer to attached images as @image1, @image2. Billed on input plus output seconds.",
+        "videoQuality": {"options": ["720p", "1080p", "4k"], "default": "720p"},
+        "generateAudio": true,
+        "contentFilter": true
+      },
+      "output": {"maxImages": 1, "defaultImages": 1},
+      "input": {
+        "maxImages": 16,
+        "required": false,
+        "imageConstraints": {"minWidth": 300, "minHeight": 300, "maxWidth": 6000, "maxHeight": 6000, "minAspectRatio": 0.4, "maxAspectRatio": 2.5},
+        "video": {"required": true, "minSeconds": 4, "maxSeconds": 30, "minPixels": 409600, "maxPixels": 8295044}
+      },
+      "async": true,
+      "evolink": {
+        "variant": "seedance26-video-edit",
+        "apiModel": "seedance-2.6-video-edit",
+        "videoInput": true,
+        "supportsGenerateAudio": true,
+        "defaultGenerateAudio": true,
+        "supportsContentFilter": true,
+        "defaultContentFilter": false
+      }
+    },
+    "evolink-video-seedance26-extend": {
+      "apiKey": "evolink",
+      "backend": "evolink-video",
+      "ui": {
+        "videoLength": {"min": 4, "max": 30, "default": 5},
+        "videoInputHint": true,
+        "promptHint": "Say how to extend it, for example: Extend @video1 backward, the character walks out of the frame. Refer to attached images as @image1, @image2. Input seconds are billed too.",
+        "videoQuality": {"options": ["720p", "1080p", "4k"], "default": "720p"},
+        "generateAudio": true,
+        "contentFilter": true
+      },
+      "output": {"maxImages": 1, "defaultImages": 1},
+      "input": {
+        "maxImages": 16,
+        "required": false,
+        "imageConstraints": {"minWidth": 300, "minHeight": 300, "maxWidth": 6000, "maxHeight": 6000, "minAspectRatio": 0.4, "maxAspectRatio": 2.5},
+        "video": {"required": true, "minSeconds": 2, "maxSeconds": 30, "minPixels": 409600, "maxPixels": 8295044}
+      },
+      "async": true,
+      "evolink": {
+        "variant": "seedance26-video-extend",
+        "apiModel": "seedance-2.6-video-extend",
+        "videoInput": true,
+        "sendDuration": true,
+        "supportsGenerateAudio": true,
+        "defaultGenerateAudio": true,
+        "supportsContentFilter": true,
+        "defaultContentFilter": false
+      }
+    },
     "evolink-video-happyhorse1-i2v": {
       "apiKey": "evolink",
       "backend": "evolink-video",
@@ -614,6 +704,12 @@
     {"id": "evolink/seedance-2.6/text-to-video", "name": "Seedance 2.6", "provider": "Bytedance", "type": "text-to-video", "tier": "quality", "via": "Evolink", "profile": "evolink-video-seedance26-t2v", "pricing": {"pricePerSecond": {"720p": 0.2926, "1080p": 0.7204, "4k": 1.1633}, "defaultQuality": "720p", "relaxedContentMultiplier": 1.1}},
     {"id": "evolink/seedance-2.6-flash/image-to-video", "name": "Seedance 2.6 Flash", "provider": "Bytedance", "type": "image-to-video", "tier": "fast", "via": "Evolink", "profile": "evolink-video-seedance26-i2v", "evolink": {"variant": "seedance26-flash-i2v", "apiModel": "seedance-2.6-flash-image-to-video", "supportsContentFilter": false}, "capabilities": {"ui": {"videoQuality": {"options": ["720p", "1080p"], "default": "720p"}, "contentFilter": false}}, "pricing": {"pricePerSecond": {"720p": 0.152, "1080p": 0.304}, "defaultQuality": "720p"}},
     {"id": "evolink/seedance-2.6-flash/text-to-video", "name": "Seedance 2.6 Flash", "provider": "Bytedance", "type": "text-to-video", "tier": "fast", "via": "Evolink", "profile": "evolink-video-seedance26-t2v", "evolink": {"variant": "seedance26-flash-t2v", "apiModel": "seedance-2.6-flash-text-to-video", "aspectRatios": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"], "supportsContentFilter": false}, "capabilities": {"ui": {"aspectRatioOptions": {"options": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"], "default": "16:9"}, "videoQuality": {"options": ["720p", "1080p"], "default": "720p"}, "contentFilter": false}}, "pricing": {"pricePerSecond": {"720p": 0.152, "1080p": 0.304}, "defaultQuality": "720p"}},
+    {"id": "evolink/seedance-2.6/reference-to-video", "name": "Seedance 2.6 Reference", "provider": "Bytedance", "type": "reference-to-video", "tier": "quality", "via": "Evolink", "profile": "evolink-video-seedance26-reference", "pricing": {"pricePerSecond": {"720p": 0.2926, "1080p": 0.7204, "4k": 1.1633}, "pricePerSecondWithVideo": {"720p": 0.3502, "1080p": 0.8668, "4k": 1.4318}, "defaultQuality": "720p", "billsInputVideo": true, "relaxedContentMultiplier": 1.1}},
+    {"id": "evolink/seedance-2.6/video-edit", "name": "Seedance 2.6 Edit", "provider": "Bytedance", "type": "video-to-video", "tier": "quality", "via": "Evolink", "profile": "evolink-video-seedance26-edit", "pricing": {"pricePerSecond": {"720p": 0.3502, "1080p": 0.8668, "4k": 1.4318}, "defaultQuality": "720p", "billsInputVideo": true, "relaxedContentMultiplier": 1.1}},
+    {"id": "evolink/seedance-2.6/video-extend", "name": "Seedance 2.6 Extend", "provider": "Bytedance", "type": "video-to-video", "tier": "quality", "via": "Evolink", "profile": "evolink-video-seedance26-extend", "pricing": {"pricePerSecond": {"720p": 0.3502, "1080p": 0.8668, "4k": 1.4318}, "defaultQuality": "720p", "billsInputVideo": true, "relaxedContentMultiplier": 1.1}},
+    {"id": "evolink/seedance-2.6-flash/reference-to-video", "name": "Seedance 2.6 Flash Reference", "provider": "Bytedance", "type": "reference-to-video", "tier": "fast", "via": "Evolink", "profile": "evolink-video-seedance26-reference", "evolink": {"variant": "seedance26-flash-reference", "apiModel": "seedance-2.6-flash-reference-to-video", "aspectRatios": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"], "defaultAspectRatio": "16:9", "supportsContentFilter": false}, "capabilities": {"ui": {"aspectRatioOptions": {"options": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"], "default": "16:9"}, "videoQuality": {"options": ["720p", "1080p"], "default": "720p"}, "contentFilter": false}, "input": {"maxImages": 10}}, "pricing": {"pricePerSecond": {"720p": 0.152, "1080p": 0.304}, "pricePerSecondWithVideo": {"720p": 0.1805, "1080p": 0.361}, "defaultQuality": "720p", "billsInputVideo": true}},
+    {"id": "evolink/seedance-2.6-flash/video-edit", "name": "Seedance 2.6 Flash Edit", "provider": "Bytedance", "type": "video-to-video", "tier": "fast", "via": "Evolink", "profile": "evolink-video-seedance26-edit", "evolink": {"variant": "seedance26-flash-video-edit", "apiModel": "seedance-2.6-flash-video-edit", "supportsContentFilter": false}, "capabilities": {"ui": {"videoQuality": {"options": ["720p", "1080p"], "default": "720p"}, "contentFilter": false}, "input": {"maxImages": 10}}, "pricing": {"pricePerSecond": {"720p": 0.1805, "1080p": 0.361}, "defaultQuality": "720p", "billsInputVideo": true}},
+    {"id": "evolink/seedance-2.6-flash/video-extend", "name": "Seedance 2.6 Flash Extend", "provider": "Bytedance", "type": "video-to-video", "tier": "fast", "via": "Evolink", "profile": "evolink-video-seedance26-extend", "evolink": {"variant": "seedance26-flash-video-extend", "apiModel": "seedance-2.6-flash-video-extend", "supportsContentFilter": false}, "capabilities": {"ui": {"videoLength": {"min": 4, "max": 30, "default": 5, "label": "Seconds to add"}, "promptHint": "Describe what happens after the video ends, for example: Continue @video1: the character walks out of the frame. This model takes no reference images. Input seconds are billed too.", "videoQuality": {"options": ["720p", "1080p"], "default": "720p"}, "contentFilter": false}, "input": {"maxImages": 0}}, "pricing": {"pricePerSecond": {"720p": 0.1805, "1080p": 0.361}, "defaultQuality": "720p", "billsInputVideo": true}},
     {"id": "evolink/seedance-2.0/image-to-video", "name": "Seedance 2.0", "provider": "Bytedance", "type": "image-to-video", "tier": "quality", "via": "Evolink", "profile": "evolink-video-seedance2-i2v", "pricing": {"pricePerSecond": {"480p": 0.092, "720p": 0.199, "1080p": 0.496}, "defaultQuality": "720p", "relaxedContentMultiplier": 1.1}},
     {"id": "evolink/seedance-2.0/text-to-video", "name": "Seedance 2.0", "provider": "Bytedance", "type": "text-to-video", "tier": "quality", "via": "Evolink", "profile": "evolink-video-seedance2-t2v", "pricing": {"pricePerSecond": {"480p": 0.092, "720p": 0.199, "1080p": 0.496}, "defaultQuality": "720p", "relaxedContentMultiplier": 1.1}},
     {"id": "evolink/seedance-2.0-mini/text-to-video", "name": "Seedance 2.0 Mini", "provider": "Bytedance", "type": "text-to-video", "tier": "fast", "via": "Evolink", "profile": "evolink-video-seedance2-mini-t2v", "pricing": {"pricePerSecond": {"480p": 0.046, "720p": 0.099}, "defaultQuality": "720p", "relaxedContentMultiplier": 1.1}},

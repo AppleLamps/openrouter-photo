@@ -3309,6 +3309,8 @@ body.is-settings-open {
 }
 
 .model-picker__badge--type-text-to-video,
+.model-picker__badge--type-reference-to-video,
+.model-picker__badge--type-video-to-video,
 .model-picker__badge--type-image-to-video {
     background: rgba(236, 72, 153, 0.12);
     color: rgb(190, 24, 93);

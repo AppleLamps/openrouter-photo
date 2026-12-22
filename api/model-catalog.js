@@ -254,6 +254,7 @@ function getUiCapabilities(modelId) {
         flashhead: Boolean(ui.flashhead),
         imageToVideoHint: Boolean(ui.imageToVideoHint),
         videoInputHint: Boolean(ui.videoInputHint),
+        promptHint: typeof ui.promptHint === 'string' ? ui.promptHint : '',
     };
 }
 

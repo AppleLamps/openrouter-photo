@@ -105,6 +105,7 @@ Profiles define **backend**, **API key**, **UI controls**, **input rules**, and 
 | `extraOptions: [ … ]` | Model-specific settings rendered automatically (see below) |
 | `imageToVideoHint: true` | Hint that attachments are used as start/end frames |
 | `videoInputHint: true` | Hint that the model takes an attached MP4 (video-to-video) |
+| `promptHint: "…"` | Plain-text tip about how to write the prompt or use references (Seedance 2.6 Reference / Edit / Extend) |
 
 ### Extra options (`ui.extraOptions`)
 
@@ -130,6 +131,7 @@ Types are `number` (with `min` / `max`; blank means "not set"), `toggle` and `se
 
 - `type: "edit"` or `image-to-video` profiles set `"required": true`.
 - Override per model with `"capabilities": { "input": { "maxImages": 10 } }`.
+- `"video": { "required", "minSeconds", "maxSeconds", "minPixels", "maxPixels" }` lets the model take one attached MP4. With `"required": false` it is sent only when attached.
 
 ### Output rules
 
@@ -155,6 +157,7 @@ Types are `number` (with `min` / `max`; blank means "not set"), `toggle` and `se
 | `evolink-video-seedance2-i2v` | evolink-video | Seedance 2.0 image-to-video (async, 1–2 frames) |
 | `evolink-video-seedance2-t2v` | evolink-video | Seedance 2.0 text-to-video (async, web search) |
 | `evolink-video-seedance26-t2v` / `-i2v` | evolink-video | Seedance 2.6 (4–30s, up to 4K, content filter off by default; i2v sends no `aspect_ratio`). 2.6 Flash overrides `apiModel`, quality options and turns the content filter field off |
+| `evolink-video-seedance26-reference` / `-edit` / `-extend` | evolink-video | Seedance 2.6 reference, edit and extend. `evolink.referenceInput` sends optional images plus one optional video; `evolink.videoInput` needs a video. Set `pricing.billsInputVideo` (and `pricePerSecondWithVideo` for reference) because input seconds are charged |
 
 ---
 
