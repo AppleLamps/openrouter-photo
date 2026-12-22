@@ -153,14 +153,16 @@ module.exports = withMiddleware(async function handler(req, res) {
         return res.status(inputError.status).json({ error: inputError.error });
     }
 
-    // Video-to-video routes read the source video from a public HTTPS URL
+    // Video-to-video routes (and reference-to-video, optionally) read the source video from a public HTTPS URL
     // (an Evolink upload or the provider's own result link). The server only
     // forwards the URL; it never fetches it.
     const videoConstraints = getInputConstraints(model).video;
     let inputVideoUrl = null;
-    if (videoConstraints?.required) {
+    if (videoConstraints && (videoConstraints.required || video_url)) {
         if (typeof video_url !== 'string' || video_url.length > 2048 || !/^https:\/\/[^\s]+$/i.test(video_url)) {
-            return res.status(400).json({ error: 'This model needs an attached MP4 video. Attach one and try again.' });
+            return res.status(400).json({ error: videoConstraints.required
+                ? 'This model needs an attached MP4 video. Attach one and try again.'
+                : 'The attached MP4 video has no usable link. Attach it again.' });
         }
         inputVideoUrl = video_url;
     }

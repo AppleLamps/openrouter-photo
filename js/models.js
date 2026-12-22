@@ -87,6 +87,7 @@ export function getModelInputLabel(modelId) {
         return maxImages > 0 ? `${videoLabel} · ${maxImages} refs` : videoLabel;
     }
     if (maxImages <= 0) return 'Text only';
+    if (input.video) return `Up to ${maxImages} images · 1 video (optional)`;
     if (input.required) return `Image required · max ${maxImages}`;
     return `Up to ${maxImages} image${maxImages === 1 ? '' : 's'}`;
 }
@@ -119,7 +120,7 @@ export const CAPABILITY_TABS = [
     { id: 'all', label: 'All', types: null },
     { id: 'image', label: 'Image', types: ['image'] },
     { id: 'edit', label: 'Edit', types: ['edit'] },
-    { id: 'video', label: 'Video', types: ['text-to-video', 'image-to-video', 'video-to-video'] },
+    { id: 'video', label: 'Video', types: ['text-to-video', 'image-to-video', 'reference-to-video', 'video-to-video'] },
 ];
 
 export const TYPE_PILL_LABEL = {
@@ -127,6 +128,7 @@ export const TYPE_PILL_LABEL = {
     edit: 'Edit',
     'text-to-video': 'Text → Video',
     'image-to-video': 'Image → Video',
+    'reference-to-video': 'Reference → Video',
     'video-to-video': 'Video → Video',
 };
 

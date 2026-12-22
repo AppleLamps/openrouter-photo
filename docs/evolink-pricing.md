@@ -72,6 +72,10 @@ Notes:
 | --- | --- | --- | --- | --- | --- |
 | Seedance 2.6 (t2v / i2v) | `evolink/seedance-2.6/*` | — | $0.2926 | $0.7204 | $1.1633 |
 | Seedance 2.6 Flash (t2v / i2v) | `evolink/seedance-2.6-flash/*` | — | $0.152 | $0.304 | — |
+| Seedance 2.6 Reference, no video attached | `evolink/seedance-2.6/reference-to-video` | — | $0.2926 | $0.7204 | $1.1633 |
+| Seedance 2.6 Flash Reference, no video attached | `evolink/seedance-2.6-flash/reference-to-video` | — | $0.152 | $0.304 | — |
+| Seedance 2.6 with video input (edit / extend / reference) | `evolink/seedance-2.6/*` | — | $0.3502 | $0.8668 | $1.4318 |
+| Seedance 2.6 Flash with video input (edit / extend / reference) | `evolink/seedance-2.6-flash/*` | — | $0.1805 | $0.361 | — |
 | Seedance 2.0 (t2v / i2v) | `evolink/seedance-2.0/*` | $0.092 | $0.199 | $0.496 | — |
 | Seedance 2.0 Mini (t2v) | `evolink/seedance-2.0-mini/text-to-video` | $0.046 | $0.099 | — | — |
 | HappyHorse 1.0 (i2v) | `evolink/happyhorse-1.0/image-to-video` | — | $0.1388 | $0.2468 | — |
@@ -87,6 +91,11 @@ Notes:
 - Seedance 2.0 includes generated audio at no extra charge, so `generate_audio` does not affect cost.
 - Seedance 2.6 adds 10% when `content_filter` is `false`, the app's default for it. Seedance 2.6
   Flash has no `content_filter` parameter (Evolink rejects it), so it has no surcharge.
+- With a video attached, Seedance 2.6 bills `output + max(input, output)` seconds at half the rates
+  above (11.906 / 29.470 / 48.682 credits per second; Flash 6.137 / 12.274). The table and catalog
+  hold the doubled figure, which is the true cost per output second whenever the input is no longer
+  than the output, as it always is for edits. `getVideoInputBilledSeconds()` adds the rest: extending
+  a 20 s clip by 5 s bills 25 s. Checked against Evolink's cost estimator on 2026-12-22.
 - Seedance 2.0 Mini adds 10% when `content_filter` is disabled; catalog fallback estimates apply
   `relaxedContentMultiplier: 1.1`, while provider-reported credits remain authoritative.
 - HappyHorse is priced in credits (9.4427 cr/s at 720p, 16.7892 cr/s at 1080p); the USD values

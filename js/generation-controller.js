@@ -59,7 +59,7 @@ const RESUME_POLL_MAX_ELAPSED_MS = 180000;
 let promptImageDataUrls = [];
 
 /**
- * The one video attached for video-to-video models. See video-input.js for its shape.
+ * The one video attached for models that take a video. See video-input.js for its shape.
  * @type {object|null}
  */
 let promptVideo = null;
@@ -273,7 +273,8 @@ function getImageConstraintError({ width, height }, constraints) {
     }
     const aspectRatio = width / height;
     if (aspectRatio < constraints.minAspectRatio || aspectRatio > constraints.maxAspectRatio) {
-        return 'Image aspect ratio must be between 1:16 and 16:1.';
+        const narrowest = Number((1 / constraints.minAspectRatio).toFixed(2));
+        return `Image aspect ratio must be between 1:${narrowest} and ${constraints.maxAspectRatio}:1.`;
     }
     return null;
 }
@@ -685,8 +686,10 @@ async function handleGenerate(input, button, retryOptions = null) {
     }
 
     // Video-to-video models need the attached video (or, on retry, the URL it was sent as).
-    const videoConstraints = inputConstraints.video?.required ? inputConstraints.video : null;
+    // Reference models use one when it is there; a retry repeats what was sent the first time.
     const retryVideoUrl = typeof retrySettings?.video_url === 'string' ? retrySettings.video_url : null;
+    const usesVideo = inputConstraints.video?.required || retryVideoUrl || (!retrySettings && promptVideo);
+    const videoConstraints = usesVideo ? inputConstraints.video || null : null;
     if (videoConstraints && !retryVideoUrl) {
         const videoError = promptVideo
             ? getVideoInputError(promptVideo, videoConstraints, settings.xai_video_quality)

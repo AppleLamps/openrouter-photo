@@ -43,10 +43,14 @@ function normalizeVideoQuality(value, options, fallback) {
  * Evolink video routes bill per second of output at a rate that varies by
  * resolution (e.g. Seedance 2.0 is 480p $0.092/s, 720p $0.199/s, 1080p $0.496/s).
  */
-function estimateVideoCost(model, duration, quality, contentFilter = true) {
-    const pricePerSecond = getVideoPricePerSecond(model, quality);
+function estimateVideoCost(model, duration, quality, contentFilter = true, { hasVideo = false } = {}) {
+    const pricing = getModelPricing(model);
+    const withVideo = hasVideo ? pricing.pricePerSecondWithVideo : null;
+    const pricePerSecond = withVideo
+        ? withVideo[quality] ?? withVideo[pricing.defaultQuality]
+        : getVideoPricePerSecond(model, quality);
     if (!Number.isFinite(pricePerSecond) || !Number.isFinite(duration)) return 0;
-    const relaxedMultiplier = getModelPricing(model).relaxedContentMultiplier;
+    const relaxedMultiplier = pricing.relaxedContentMultiplier;
     const multiplier = contentFilter === false && Number.isFinite(relaxedMultiplier)
         ? relaxedMultiplier
         : 1;
@@ -54,23 +58,38 @@ function estimateVideoCost(model, duration, quality, contentFilter = true) {
 }
 
 /**
- * Payload for Gemini Omni video edit / extend / upscale. Output length and
- * aspect ratio follow the input video, so only extend sends a duration (the
- * seconds to add) and none of them send aspect_ratio. Upscale takes no prompt.
+ * Seconds to multiply by the catalog rate when a video is attached.
+ *
+ * Without `billsInputVideo`, edit and upscale bill the input length (their
+ * output is as long) and extend bills the requested seconds. Seedance 2.6 bills
+ * output + max(input, output) seconds at half the catalog rate: catalog rates
+ * are per output second when the input is no longer than the output.
  */
-function buildVideoToVideoPayload({ apiModel, prompt, evolink, duration, quality, videoUrl, referenceImageUrls = [] }) {
+function getVideoInputBilledSeconds({ billsInputVideo, sendsDuration, duration, inputDuration }) {
+    const input = inputDuration ?? 5;
+    const output = sendsDuration ? duration : input;
+    return billsInputVideo ? (output + Math.max(input, output)) / 2 : output;
+}
+
+/**
+ * Payload for video edit / extend / upscale (Gemini Omni, Seedance 2.6). Output
+ * length and aspect ratio follow the input video, so only extend sends a
+ * duration and none of them send aspect_ratio. Upscale takes no prompt.
+ */
+function buildVideoToVideoPayload({ apiModel, prompt, evolink, duration, quality, videoUrl, referenceImageUrls = [], toggles = {} }) {
     return {
         model: apiModel,
         ...(evolink.sendPrompt === false ? {} : { prompt: prompt.trim() }),
         video_urls: [videoUrl],
         quality,
         ...(evolink.sendDuration === true ? { duration } : {}),
+        ...toggles,
         ...(referenceImageUrls.length > 0 ? { image_urls: referenceImageUrls } : {}),
     };
 }
 
 /**
- * Evolink Seedance 2.0 video (text-to-video and image-to-video).
+ * Evolink video: text, image, reference and video input routes.
  * Async: create a task, return 202 + request_id so the client polls /api/video-status?provider=evolink.
  */
 async function handleEvolinkVideo(ctx) {
@@ -98,6 +117,9 @@ async function handleEvolinkVideo(ctx) {
     const videoUi = caps.ui || {};
     const isImageToVideo = caps.type === 'image-to-video';
     const isVideoToVideo = evolink.videoInput === true;
+    // Images and one video are all optional references on these routes.
+    const isReferenceToVideo = evolink.referenceInput === true;
+    const hasInputVideo = (isVideoToVideo || isReferenceToVideo) && Boolean(inputVideoUrl);
 
     if (isVideoToVideo && !inputVideoUrl) {
         return res.status(400).json({ error: 'This model needs an attached MP4 video. Attach one and try again.' });
@@ -146,11 +168,12 @@ async function handleEvolinkVideo(ctx) {
 
     try {
         // Seedance 2.0 i2v accepts 1 image (first frame) or 2 images (first + last frame).
-        // Video-to-video routes take optional reference images instead.
-        const referenceLimit = isVideoToVideo
+        // Video-to-video and reference-to-video routes take optional reference images instead.
+        const takesReferences = isVideoToVideo || isReferenceToVideo;
+        const referenceLimit = takesReferences
             ? (caps.input?.maxImages ?? 0)
             : Math.min(2, caps.input?.maxImages ?? 2); // HappyHorse takes a single frame
-        const imageUrls = (isImageToVideo || isVideoToVideo) && Array.isArray(normalizedInputImages)
+        const imageUrls = (isImageToVideo || takesReferences) && Array.isArray(normalizedInputImages)
             ? await Promise.all(normalizedInputImages.slice(0, referenceLimit).map(uploadEvolinkReferenceImage))
             : [];
 
@@ -176,6 +199,11 @@ async function handleEvolinkVideo(ctx) {
             ? content_filter_switch
             : evolink.defaultContentFilter !== false;
 
+        const toggles = {
+            ...(supportsGenerateAudio ? { generate_audio: generate_audio_switch !== false } : {}),
+            ...(supportsContentFilter ? { content_filter: contentFilter } : {}),
+        };
+
         const payload = isVideoToVideo ? buildVideoToVideoPayload({
             apiModel,
             prompt,
@@ -184,6 +212,7 @@ async function handleEvolinkVideo(ctx) {
             quality,
             videoUrl: inputVideoUrl,
             referenceImageUrls: imageUrls,
+            toggles,
         }) : {
             model: apiModel,
             prompt: prompt.trim(),
@@ -198,9 +227,9 @@ async function handleEvolinkVideo(ctx) {
                       ),
                   }
                 : {}),
-            ...(supportsGenerateAudio ? { generate_audio: generate_audio_switch !== false } : {}),
-            ...(supportsContentFilter ? { content_filter: contentFilter } : {}),
-            ...(isImageToVideo ? buildFrameFields(imageUrls, evolink.imageInput) : {}),
+            ...toggles,
+            ...(isImageToVideo || isReferenceToVideo ? buildFrameFields(imageUrls, evolink.imageInput) : {}),
+            ...(isReferenceToVideo && hasInputVideo ? { video_urls: [inputVideoUrl] } : {}),
             // Seedance rejects web search together with relaxed content filtering.
             ...(!isImageToVideo && evolink.supportsWebSearch && enable_web_search === true
                 && !(supportsContentFilter && contentFilter === false)
@@ -230,12 +259,16 @@ async function handleEvolinkVideo(ctx) {
         const creditsReserved = createData?.usage?.credits_reserved ?? null;
         // Evolink reserves the exact credits it will charge; fall back to the
         // catalog per-second rate for the requested resolution.
-        // Edit and upscale output as long as the input; extend bills the added seconds.
-        const billedSeconds = isVideoToVideo && evolink.sendDuration !== true
-            ? inputVideoDuration ?? 5
+        const billedSeconds = hasInputVideo
+            ? getVideoInputBilledSeconds({
+                billsInputVideo: getModelPricing(model).billsInputVideo === true,
+                sendsDuration: isReferenceToVideo || evolink.sendDuration === true,
+                duration,
+                inputDuration: inputVideoDuration,
+            })
             : duration;
         const estimatedCost = evolinkCreditsToUsd(creditsReserved)
-            ?? estimateVideoCost(model, billedSeconds, quality, contentFilter);
+            ?? estimateVideoCost(model, billedSeconds, quality, contentFilter, { hasVideo: hasInputVideo });
         const request = {
             index: 0,
             request_id: taskId,
@@ -281,6 +314,7 @@ module.exports = {
     normalizeVideoDuration,
     normalizeVideoQuality,
     estimateVideoCost,
+    getVideoInputBilledSeconds,
     buildFrameFields,
     buildVideoToVideoPayload,
 };

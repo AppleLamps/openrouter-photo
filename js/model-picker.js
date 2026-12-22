@@ -1070,6 +1070,9 @@ export function updateSettingsForModel(model) {
     flashheadSettingsGroup?.classList.toggle('settings-group--hidden', !ui.flashhead);
     imageToVideoHintGroup?.classList.toggle('settings-group--hidden', !ui.imageToVideoHint);
     document.getElementById('video-input-hint-group')?.classList.toggle('settings-group--hidden', !ui.videoInputHint);
+    document.getElementById('prompt-hint-group')?.classList.toggle('settings-group--hidden', !ui.promptHint);
+    const promptHint = document.getElementById('prompt-hint');
+    if (promptHint) promptHint.textContent = ui.promptHint;
 
     const input = getInputConstraints(model);
     if (promptInput instanceof HTMLTextAreaElement) {

@@ -3,7 +3,7 @@
  * Caches core assets for offline loading
  */
 
-const CACHE_NAME = 'ai-image-gen-v24';
+const CACHE_NAME = 'ai-image-gen-v25';
 
 const CORE_ASSETS = [
     '/',
